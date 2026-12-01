@@ -217,8 +217,11 @@ function badge(k,cls){return h('span',{class:'badge '+k.toLowerCase()+(cls?' '+c
 const app=document.getElementById('app');
 const nav=document.getElementById('nav');
 const banner=document.getElementById('banner');
-let db=null,user=null,uid=null,isAdmin=false;
-let view='test';
+// Isi dengan URL Web App Apps Script (lihat README). Kosong = hasil tidak disimpan.
+const ENDPOINT='';
+let isAdmin=location.hash==='#admin';
+let adminKey='',lastSaved=false;
+let view=location.hash==='#admin'?'admin':'test';
 let profile={name:'',email:'',division:'',position:''};
 let quiz=null; // {order:[...], answers:[], idx, start}
 let myRecord=null;
@@ -232,10 +235,10 @@ function setBanner(msg,warn){
 function renderNav(){
   clear(nav);
   nav.append(h('button',{'aria-current':String(view==='test'),onclick:()=>{view='test';renderNav();renderView();}},'Tes'));
-  if(isAdmin)nav.append(h('button',{'aria-current':String(view==='admin'),onclick:()=>{view='admin';renderNav();renderView();startAdmin();}},'Dashboard Admin'));
+  if(isAdmin)nav.append(h('button',{'aria-current':String(view==='admin'),onclick:()=>{view='admin';renderNav();renderView();}},'Dashboard Admin'));
 }
 function renderView(){
-  if(view==='admin'&&isAdmin)renderAdmin();
+  if(view==='admin'&&isAdmin){setBanner('');renderAdmin();}
   else renderTest();
 }
 
@@ -338,10 +341,11 @@ async function finishQuiz(){
   clear(app);
   app.append(h('div',{class:'card'},'Menyimpan hasil…'));
   let saved=false,msg='';
-  if(db&&uid){
-    try{await db.doc('results/'+uid).set(rec);saved=true;}
-    catch(e){msg='Hasil tidak dapat disimpan ke server'+(e&&e.code==='invalid_argument'?' (akun Anda mungkin belum memiliki akses Contributor pada halaman ini)':'')+'. Hubungi admin tes.';}
-  }else{msg='Penyimpanan tidak tersedia pada tampilan ini, sehingga hasil hanya tampil di layar. Pastikan Anda masuk (sign in) lalu buka ulang halaman ini.';}
+  if(ENDPOINT){
+    try{await Store.save(rec);saved=true;}
+    catch(e){msg='Hasil belum berhasil disimpan ke server ('+(e&&e.message||'error')+'). Coba simpan lagi, atau unduh hasil Anda dan kirimkan ke admin.';}
+  }else{msg='Penyimpanan belum dikonfigurasi, sehingga hasil hanya tampil di layar. Unduh hasil Anda dan kirimkan ke admin.';}
+  lastSaved=saved;
   setBanner(saved?'Hasil Anda sudah tersimpan.':msg,!saved);
   renderMine();
 }
@@ -355,7 +359,12 @@ function renderMine(){
       profile={name:rec.name,email:rec.email,division:rec.division,position:rec.position,_retake:true};
       setBanner('');renderIntro();
     }},'Ulangi tes'),
-    h('span',{class:'muted sm'},'Mengulang akan menggantikan hasil sebelumnya.')
+    !lastSaved&&ENDPOINT?h('button',{class:'btn',onclick:async()=>{
+      try{await Store.save(rec);lastSaved=true;setBanner('Hasil Anda sudah tersimpan.');renderMine();}
+      catch(e){setBanner('Masih gagal menyimpan ('+(e&&e.message||'error')+').',true);}
+    }},'Coba simpan lagi'):null,
+    !lastSaved?h('button',{class:'btn ghost',onclick:()=>downloadFile('hasil-disc-'+(rec.name||'peserta').replace(/[^\w-]+/g,'_')+'.json',JSON.stringify(rec,null,2),'application/json')},'Unduh hasil (JSON)'):null,
+    h('span',{class:'muted sm'},'Mengulang akan menambah satu entri baru.')
   ));
 }
 
@@ -422,24 +431,51 @@ function normalize(id,d){
     createdAt:Number.isFinite(d.createdAt)?d.createdAt:0};
 }
 
-function startAdmin(){
-  if(adminUnsub||!db)return;
-  adminTimer=setTimeout(()=>{if(!adminLoaded){adminErr='Data belum dapat dijangkau. Periksa koneksi Anda.';refreshAdmin();}},10000);
+const Store={
+  async post(body){
+    const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+    const j=await r.json();
+    if(!j.ok)throw new Error(j.error||'error');
+    return j;
+  },
+  save(rec){return Store.post({action:'submit',record:rec});},
+  list(key){return Store.post({action:'list',key:key});}
+};
+function downloadFile(name,text,type){
+  const b=new Blob([text],{type:type||'text/plain'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+async function loadAdmin(){
+  adminErr=null;adminLoaded=false;refreshAdmin();
   try{
-    adminUnsub=db.collection('results').onSnapshot(snap=>{
-      adminLoaded=true;adminErr=null;clearTimeout(adminTimer);
-      const out=[];let bad=0;
-      snap.docs.forEach(doc=>{const n=normalize(doc.id,doc.data()||{});if(n)out.push(n);else bad++;});
-      out.sort((a,b)=>b.createdAt-a.createdAt);
-      adminDocs=out;adminBad=bad;
-      refreshAdmin();
-    },e=>{adminErr='Gagal memuat data ('+(e&&e.code||'error')+').';clearTimeout(adminTimer);adminUnsub=null;refreshAdmin();});
-  }catch(e){adminErr='Gagal memuat data.';refreshAdmin();}
+    const j=await Store.list(adminKey);
+    const out=[];let bad=0;
+    (j.rows||[]).forEach(row=>{const n=normalize(String(row.id),row);if(n)out.push(n);else bad++;});
+    out.sort((a,b)=>b.createdAt-a.createdAt);
+    adminDocs=out;adminBad=bad;adminLoaded=true;
+  }catch(e){
+    const m=String(e&&e.message||'error');
+    if(m==='unauthorized'||m==='no_admin_key'){adminKey='';renderAdminLogin(m==='unauthorized'?'Kunci admin salah.':'ADMIN_KEY belum diatur di Script properties.');return;}
+    adminErr='Gagal memuat data: '+m;
+  }
+  refreshAdmin();
+}
+function renderAdminLogin(err){
+  clear(app);
+  const k=h('input',{type:'password',placeholder:'Kunci admin',autocomplete:'off'});
+  const msg=h('div',{class:'err',role:'alert'},err||(ENDPOINT?'':'ENDPOINT belum diisi di index.html.'));
+  const go=()=>{if(!k.value||!ENDPOINT)return;adminKey=k.value;renderAdmin();loadAdmin();};
+  k.addEventListener('keydown',ev=>{if(ev.key==='Enter')go();});
+  app.append(h('div',{class:'card'},h('h2',{},'Dashboard Admin'),
+    h('p',{class:'muted'},'Masukkan kunci admin untuk melihat hasil peserta.'),
+    h('label',{class:'f'},'Kunci admin',k),msg,h('button',{class:'btn',onclick:go},'Masuk')));
 }
 let adminBad=0;
 let statsBox=null,tableBox=null,detailBox=null,divSel=null;
 
 function renderAdmin(){
+  if(!adminKey)return renderAdminLogin();
   clear(app);
   statsBox=h('div',{});tableBox=h('div',{class:'tbl'});detailBox=h('div',{});
   const q=h('input',{type:'text',placeholder:'Cari nama, email, atau jabatan…',value:flt.q});
@@ -451,7 +487,8 @@ function renderAdmin(){
     h('div',{class:'card'},h('div',{class:'row sp'},h('h2',{style:'margin:0'},'Dashboard Admin'),
       h('div',{class:'row'},
         h('button',{class:'btn sm',onclick:exportCsv},'Unduh CSV'),
-        h('button',{class:'btn sm ghost',onclick:copyCsv},'Salin CSV'))),
+        h('button',{class:'btn sm ghost',onclick:copyCsv},'Salin CSV'),
+        h('button',{class:'btn sm ghost',onclick:loadAdmin},'Muat ulang'))),
       h('div',{id:'adminmsg',class:'muted sm',style:'margin-top:8px'}),
       statsBox),
     detailBox,
@@ -511,19 +548,12 @@ function refreshTable(){
   t.append(h('thead',{},h('tr',{},['Waktu','Nama','Divisi','Jabatan','Tipe','D','I','S','C',''].map((x,i)=>h('th',{class:i>=5&&i<=8?'num':''},x)))));
   const tb=h('tbody',{});
   rows.forEach(d=>{
-    const del=h('button',{class:'btn sm ghost'},'Hapus');
-    del.addEventListener('click',()=>{
-      if(del.dataset.arm!=='1'){del.dataset.arm='1';del.textContent='Yakin hapus?';del.className='btn sm danger';return;}
-      del.disabled=true;
-      db.doc('results/'+d.id).delete().then(()=>{if(detailBox)clear(detailBox);setAdminMsg('Data '+d.name+' dihapus.');},()=>{del.disabled=false;setAdminMsg('Gagal menghapus data.');});
-    });
     tb.append(h('tr',{},
       h('td',{},fmtDate(d.createdAt)),h('td',{},d.name),h('td',{},d.division),h('td',{},d.position),
       h('td',{},badge(d.primary,'sm'),d.secondary?' ':null,d.secondary?badge(d.secondary,'sm'):null),
       DIMS.map(k=>h('td',{class:'num'},(d.diff[k]>0?'+':'')+d.diff[k])),
       h('td',{},h('div',{class:'row',style:'flex-wrap:nowrap'},
-        h('button',{class:'btn sm ghost',onclick:()=>{clear(detailBox);detailBox.append(renderResultCard(d,{title:'Detail peserta'}),h('div',{style:'margin-bottom:16px'},h('button',{class:'btn sm ghost',onclick:()=>clear(detailBox)},'Tutup detail')));detailBox.scrollIntoView({behavior:'smooth',block:'start'});}},'Detail'),
-        del))
+        h('button',{class:'btn sm ghost',onclick:()=>{clear(detailBox);detailBox.append(renderResultCard(d,{title:'Detail peserta'}),h('div',{style:'margin-bottom:16px'},h('button',{class:'btn sm ghost',onclick:()=>clear(detailBox)},'Tutup detail')));detailBox.scrollIntoView({behavior:'smooth',block:'start'});}},'Detail')))
     ));
   });
   t.append(tb);tableBox.append(t,h('p',{class:'muted sm',style:'margin-top:10px'},'Menampilkan '+rows.length+' dari '+adminDocs.length+' peserta.'));
@@ -545,15 +575,11 @@ function buildCsv(rows){
   });
   return '﻿'+lines.join('\r\n');
 }
-async function exportCsv(){
+function exportCsv(){
   const rows=filtered();
   if(!rows.length){setAdminMsg('Tidak ada data untuk diunduh.');return;}
-  try{
-    const dl=await claude.use('downloads');
-    if(!dl){setAdminMsg('Unduhan tidak tersedia di tampilan ini. Gunakan tombol Salin CSV.');return;}
-    await dl.save({filename:'hasil-tes-disc.csv',data:buildCsv(rows)});
-    setAdminMsg('File CSV ('+rows.length+' baris) siap disimpan.');
-  }catch(e){setAdminMsg(e&&e.code==='declined'?'Unduhan dibatalkan.':'Unduhan gagal ('+(e&&e.code||'error')+'). Coba tombol Salin CSV.');}
+  downloadFile('hasil-tes-disc.csv',buildCsv(rows),'text/csv;charset=utf-8');
+  setAdminMsg('File CSV ('+rows.length+' baris) diunduh.');
 }
 async function copyCsv(){
   const rows=filtered();
@@ -563,31 +589,15 @@ async function copyCsv(){
 }
 
 /* ---------- boot ---------- */
-async function boot(){
-  renderTest();
-  try{user=await claude.use('user');}catch(e){}
-  try{db=await claude.use('db');}catch(e){}
-  if(user){
-    try{uid=await user.id();}catch(e){}
-    try{isAdmin=!!(await user.canEdit());}catch(e){}
-  }
-  renderNav();
-  if(!db||!uid){
-    setBanner('Penyimpanan hasil belum aktif untuk akun ini. Anda tetap bisa mengerjakan tes, tetapi hasil tidak tersimpan. Masuk (sign in) dan buka ulang halaman ini bila diperlukan.',true);
-    return;
-  }
-  // cek apakah peserta sudah pernah mengerjakan
-  let timer=setTimeout(()=>{},10000);
-  try{
-    const snap=await db.doc('results/'+uid).get();
-    clearTimeout(timer);
-    if(snap.exists){
-      const n=normalize(uid,snap.data()||{});
-      if(n&&!quiz&&view==='test'){myRecord=n;renderTest();}
-    }
-  }catch(e){clearTimeout(timer);}
+function boot(){
+  renderNav();renderView();
+  if(!ENDPOINT)setBanner('Penyimpanan belum dikonfigurasi (ENDPOINT kosong di index.html). Anda tetap bisa mengerjakan tes, tetapi hasil tidak tersimpan.',true);
+  window.addEventListener('hashchange',()=>{
+    isAdmin=location.hash==='#admin';
+    view=isAdmin?'admin':'test';
+    renderNav();renderView();
+  });
 }
-renderNav();
 boot();
 </script>
 </body>
