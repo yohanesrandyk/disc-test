@@ -314,6 +314,8 @@ function renderQuiz(){
     h('div',{class:'prog'},h('div',{style:'width:'+((q+(ready?1:0))/NQ*100)+'%'})),
     h('div',{class:'legend'},h('span',{},'Pilih 1 pernyataan "Paling sesuai" dan 1 pernyataan "Paling tidak" (harus berbeda).')),
     opts,
+    h('div',{class:'sm',style:'margin-top:4px;color:'+(ready?'var(--ok)':'var(--muted)')},
+      (a.m?'✓':'○')+' Paling sesuai   '+(a.l?'✓':'○')+' Paling tidak'+(ready?'':'  ·  pilih keduanya, masing-masing pada pernyataan yang BERBEDA, untuk lanjut')),
     h('div',{class:'row sp',style:'margin-top:14px'},
       h('button',{class:'btn ghost',disabled:q===0,onclick:()=>{quiz.idx--;renderQuiz();}},'Sebelumnya'),
       h('button',{class:'btn',disabled:!ready,onclick:()=>{
