@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tes DISC – Profil Gaya Kerja</title>
+<style>
+:root{
+  --bg:#f6f7f9;--card:#fff;--text:#1d2330;--muted:#667085;--line:#e3e6ec;--track:#eceff4;
+  --accent:#2d3e66;--accent-ink:#fff;--soft:#eef1f7;--danger:#b42318;--ok:#067647;
+  --d:#d64545;--i:#e0a010;--s:#2f9e6b;--c:#3b7dd8;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#12151b;--card:#1b2029;--text:#eceff5;--muted:#97a0b2;--line:#2a313e;--track:#262d3a;
+    --accent:#8aa4e6;--accent-ink:#0f1420;--soft:#232a38;--danger:#ff8a80;--ok:#6fd3a4;
+    --d:#ef6a6a;--i:#f0b73a;--s:#4cc38a;--c:#5b9bf0;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:20px 16px 60px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+header.top h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.01em}
+nav{display:flex;gap:6px}
+nav button{background:transparent;border:1px solid var(--line);color:var(--text);padding:7px 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px}
+nav button[aria-current="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
+h2{margin:0 0 8px;font-size:22px;letter-spacing:-.01em}
+h3{margin:0 0 8px;font-size:17px}
+h4{margin:0 0 6px;font-size:15px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}.sm{font-size:13.5px}
+label.f{display:block;margin-bottom:14px;font-size:14px;font-weight:600}
+label.f span.opt{font-weight:400;color:var(--muted)}
+input[type=text],input[type=email],select{width:100%;margin-top:5px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media (max-width:600px){.grid2{grid-template-columns:1fr}}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500}
+.btn.danger{background:var(--danger);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sm{padding:6px 12px;font-size:13.5px;border-radius:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.sp{justify-content:space-between}
+.err{color:var(--danger);font-size:14px;margin:8px 0}
+.notice{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+.notice.warn{border-color:var(--danger)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:6px 0 16px}
+.chk input{margin-top:4px}
+/* quiz */
+.prog{height:8px;background:var(--track);border-radius:8px;overflow:hidden;margin:6px 0 18px}
+.prog>div{height:100%;background:var(--accent);transition:width .25s}
+.opt{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.opt.m{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.opt.l{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 7%,transparent)}
+.pick{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.pick.on.m{background:var(--ok);color:#fff;border-color:var(--ok)}
+.pick.on.l{background:var(--danger);color:#fff;border-color:var(--danger)}
+@media (max-width:520px){.opt{grid-template-columns:1fr 1fr}.opt .txt{grid-column:1/-1}}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-bottom:12px;flex-wrap:wrap}
+/* charts */
+.brow{display:grid;grid-template-columns:120px 1fr 36px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.blabel{white-space:nowrap}
+.bval{text-align:right;font-variant-numeric:tabular-nums}
+.track{position:relative;height:14px;background:var(--track);border-radius:7px;overflow:hidden}
+.track .fill{position:absolute;top:0;bottom:0;left:0}
+.track.diff::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--muted)}
+.charts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:16px 0}
+@media (max-width:760px){.charts{grid-template-columns:1fr}}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 10px;border-radius:9px;color:#fff;font-weight:800;font-size:17px}
+.badge.d{background:var(--d)}.badge.i{background:var(--i);color:#201800}.badge.s{background:var(--s)}.badge.c{background:var(--c)}
+.badge.sm{min-width:24px;height:24px;font-size:13px;border-radius:6px;padding:0 6px}
+.hero{display:flex;gap:14px;align-items:center;margin-bottom:10px}
+.hero .big{font-size:30px;min-width:56px;height:56px;border-radius:14px}
+ul.tight{margin:4px 0 12px;padding-left:20px}ul.tight li{margin-bottom:3px}
+.prof{border-left:4px solid var(--line);padding:2px 0 2px 14px;margin:14px 0}
+.prof.d{border-color:var(--d)}.prof.i{border-color:var(--i)}.prof.s{border-color:var(--s)}.prof.c{border-color:var(--c)}
+/* admin */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:var(--soft);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.stack{display:flex;height:22px;border-radius:7px;overflow:hidden;background:var(--track);margin:8px 0}
+.stack>div{height:100%}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12.5px;color:var(--muted);font-weight:600}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:12px}
+@media (max-width:600px){.filters{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Tes DISC · Profil Gaya Kerja</h1>
+    <nav id="nav"></nav>
+  </header>
+  <div id="banner"></div>
+  <main id="app"></main>
+</div>
+
+<script>
+//#core-start
+const DIMS=['D','I','S','C'];
+const DIM={
+  D:{id:'Dominan',en:'Dominance'},
+  I:{id:'Pengaruh',en:'Influence'},
+  S:{id:'Stabil',en:'Steadiness'},
+  C:{id:'Cermat',en:'Conscientiousness'}
+};
+// Tiap soal: 4 pernyataan, satu untuk tiap dimensi (D, I, S, C).
+const QUESTIONS=[
+ {D:'Tegas dalam mengambil keputusan',I:'Antusias dan mudah bergaul',S:'Sabar dan tenang',C:'Teliti dan akurat'},
+ {D:'Suka tantangan baru',I:'Senang membuat suasana menjadi hidup',S:'Setia dan bisa diandalkan',C:'Menyukai aturan dan prosedur yang jelas'},
+ {D:'Langsung ke pokok persoalan',I:'Pandai meyakinkan orang lain',S:'Pendengar yang baik',C:'Berpikir analitis sebelum bertindak'},
+ {D:'Berani mengambil risiko',I:'Optimis dan penuh semangat',S:'Suka bekerja dalam suasana yang stabil',C:'Berhati-hati dan waspada'},
+ {D:'Kompetitif dan ingin menang',I:'Ramah dan terbuka pada orang baru',S:'Mengalah demi keharmonisan',C:'Perfeksionis terhadap detail'},
+ {D:'Mengambil alih kendali saat situasi kacau',I:'Mencairkan suasana yang tegang',S:'Menenangkan pihak yang berselisih',C:'Mencari data dan fakta untuk menyelesaikan masalah'},
+ {D:'Fokus pada hasil akhir',I:'Fokus pada hubungan dan kerja sama tim',S:'Fokus pada proses yang konsisten',C:'Fokus pada kualitas dan ketepatan'},
+ {D:'Tidak sabar dengan proses yang lambat',I:'Mudah bosan dengan pekerjaan yang rutin dan sepi',S:'Tidak nyaman dengan perubahan mendadak',C:'Tidak nyaman dengan pekerjaan yang asal jadi'},
+ {D:'Mandiri dan tidak suka diatur',I:'Suka menjadi pusat perhatian',S:'Lebih suka bekerja di belakang layar',C:'Pendiam dan menjaga jarak sampai kenal baik'},
+ {D:'Cepat bergerak dan bertindak',I:'Cepat akrab dan mengungkapkan perasaan',S:'Mantap dan bertahap',C:'Terukur dan terencana'},
+ {D:'Menetapkan target yang tinggi',I:'Memotivasi orang lain',S:'Mendukung rekan tim',C:'Memeriksa ulang pekerjaan sebelum diserahkan'},
+ {D:'Berbicara blak-blakan',I:'Berbicara ekspresif dan penuh cerita',S:'Berbicara lembut dan hati-hati',C:'Berbicara tepat dan berdasarkan bukti'},
+ {D:'Mengambil inisiatif tanpa menunggu perintah',I:'Menyukai kegiatan sosial dan acara bersama',S:'Menyukai rutinitas yang dapat diprediksi',C:'Menyukai standar kerja yang terdokumentasi'},
+ {D:'Menuntut tinggi pada diri sendiri dan orang lain',I:'Mudah percaya pada orang lain',S:'Menghindari konflik terbuka',C:'Kritis terhadap ide yang belum terbukti'},
+ {D:'Berorientasi pada solusi cepat',I:'Berorientasi pada ide-ide kreatif',S:'Berorientasi pada kestabilan tim',C:'Berorientasi pada ketelitian langkah demi langkah'},
+ {D:'Siap memimpin',I:'Siap mempromosikan ide',S:'Siap membantu',C:'Siap menganalisis'},
+ {D:'Keras kepala mempertahankan pendapat',I:'Cenderung lebih banyak bicara daripada mendengar',S:'Sulit berkata tidak',C:'Cenderung terlalu banyak menganalisis'},
+ {D:'Senang bersaing dan membuktikan kemampuan',I:'Senang mendapat pengakuan dan pujian',S:'Senang merasa aman dan dihargai',C:'Senang jika pekerjaannya benar dan tanpa cacat'},
+ {D:'Memutuskan cepat meski informasi belum lengkap',I:'Memutuskan berdasarkan intuisi dan suasana',S:'Memutuskan setelah berdiskusi dengan semua pihak',C:'Memutuskan setelah semua data terkumpul'},
+ {D:'Menyukai otoritas dan wewenang',I:'Menyukai kebebasan berekspresi',S:'Menyukai hubungan kerja yang hangat dan lama',C:'Menyukai ketepatan dan konsistensi'},
+ {D:'Bersedia konfrontasi bila perlu',I:'Bersedia berbaur dengan siapa saja',S:'Bersedia bersabar dalam waktu lama',C:'Bersedia memeriksa hingga hal terkecil'},
+ {D:'Mendorong tim agar bergerak lebih cepat',I:'Menjaga semangat dan kegembiraan tim',S:'Menjaga kekompakan dan rasa saling percaya',C:'Menjaga mutu dan kepatuhan pada standar'},
+ {D:'Menganggap hambatan sebagai tantangan untuk ditaklukkan',I:'Mengatasi hambatan dengan pendekatan yang menyenangkan',S:'Menghadapi hambatan bersama-sama dengan tenang',C:'Mempelajari penyebab hambatan lebih dulu'},
+ {D:'Pemberani dan berpendirian kuat',I:'Hangat dan menyenangkan',S:'Pengertian dan penuh perhatian',C:'Disiplin dan sistematis'}
+];
+const NQ=QUESTIONS.length;
+
+// answers: array of {m:'D', l:'S'} (dimensi yang dipilih Paling / Kurang)
+function compute(answers){
+  const M={D:0,I:0,S:0,C:0},L={D:0,I:0,S:0,C:0};
+  answers.forEach(a=>{M[a.m]++;L[a.l]++;});
+  const diff={};DIMS.forEach(k=>{diff[k]=M[k]-L[k];});
+  const order=[...DIMS].sort((a,b)=>diff[b]-diff[a]||M[b]-M[a]||DIMS.indexOf(a)-DIMS.indexOf(b));
+  return {M,L,diff,primary:order[0],secondary:diff[order[1]]>0?order[1]:null};
+}
+function encodeAnswers(answers){return answers.map(a=>a.m+a.l).join(',');}
+function decodeAnswers(s){
+  if(typeof s!=='string')return null;
+  const parts=s.split(',');
+  if(parts.length!==NQ)return null;
+  const out=[];
+  for(const p of parts){
+    if(!/^[DISC]{2}$/.test(p)||p[0]===p[1])return null;
+    out.push({m:p[0],l:p[1]});
+  }
+  return out;
+}
+function csvText(v){
+  let s=String(v==null?'':v);
+  if(/^[=+\-@\t\r]/.test(s))s="'"+s;
+  return '"'+s.replace(/"/g,'""')+'"';
+}
+//#core-end
+
+const PROFILES={
+ D:{title:'Dominan (D)',
+  ringkas:'Berorientasi pada hasil, tegas, dan cepat bergerak. Nyaman memegang kendali dan menghadapi tantangan.',
+  kuat:['Berani mengambil keputusan, termasuk di bawah tekanan','Mendorong tim mencapai target','Mandiri dan punya inisiatif tinggi'],
+  kembang:['Melambat sejenak untuk mendengarkan masukan','Memberi ruang pada detail dan perasaan rekan kerja','Mengelola ketidaksabaran terhadap proses yang lambat'],
+  komunikasi:'Berbicara ringkas dan langsung. Sampaikan tujuan, pilihan, dan dampaknya tanpa bertele-tele.',
+  lingkungan:'Otonomi yang jelas, target yang menantang, dan wewenang mengambil keputusan.'},
+ I:{title:'Pengaruh (I)',
+  ringkas:'Antusias, komunikatif, dan mudah membangun hubungan. Menyukai suasana kerja yang hidup dan kolaboratif.',
+  kuat:['Meyakinkan dan memotivasi orang lain','Membangun jejaring dan suasana tim yang positif','Kreatif dalam menawarkan ide'],
+  kembang:['Menyelesaikan detail dan tindak lanjut sampai tuntas','Menyeimbangkan bicara dan mendengarkan','Mengelola waktu dan prioritas'],
+  komunikasi:'Beri ruang untuk berdiskusi dan bertukar ide. Apresiasi kontribusinya dan jaga suasana tetap positif.',
+  lingkungan:'Banyak interaksi, kebebasan berekspresi, dan pengakuan atas kontribusi.'},
+ S:{title:'Stabil (S)',
+  ringkas:'Sabar, setia, dan suportif. Menghargai keharmonisan, konsistensi, dan hubungan kerja yang hangat.',
+  kuat:['Pendengar yang baik dan bisa diandalkan','Konsisten dan tekun dalam jangka panjang','Menjaga kekompakan dan rasa saling percaya'],
+  kembang:['Menyampaikan pendapat dan batasan secara terbuka','Beradaptasi lebih cepat terhadap perubahan','Berani berkata tidak bila perlu'],
+  komunikasi:'Bicara dengan tenang dan beri waktu untuk merespons. Jelaskan alasan di balik perubahan sebelum diterapkan.',
+  lingkungan:'Suasana stabil, peran yang jelas, dan tim yang saling mendukung.'},
+ C:{title:'Cermat (C)',
+  ringkas:'Analitis, teliti, dan berorientasi pada kualitas. Menyukai standar yang jelas dan keputusan berbasis data.',
+  kuat:['Teliti, akurat, dan sistematis','Berpikir kritis dan berbasis fakta','Menjaga mutu dan kepatuhan pada prosedur'],
+  kembang:['Mengambil keputusan walau data belum sempurna','Tidak terlalu keras pada standar diri dan orang lain','Menyampaikan hasil analisis dengan lebih ringkas'],
+  komunikasi:'Siapkan data, alasan, dan detail yang akurat. Beri waktu untuk menganalisis sebelum meminta keputusan.',
+  lingkungan:'Standar kerja yang jelas, waktu untuk menganalisis, dan pekerjaan yang menuntut ketelitian.'}
+};
+
+/* ---------- util ---------- */
+function h(tag,attrs,...kids){
+  const e=document.createElement(tag);
+  for(const k in (attrs||{})){
+    const v=attrs[k];
+    if(v==null||v===false)continue;
+    if(k==='class')e.className=v;
+    else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v===true?'':v);
+  }
+  for(const c of kids.flat()){
+    if(c==null||c===false)continue;
+    e.append(c.nodeType?c:document.createTextNode(String(c)));
+  }
+  return e;
+}
+function clear(el){while(el.firstChild)el.removeChild(el.firstChild);}
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+function fmtDate(ms){try{return new Date(ms).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});}catch(e){return '';}}
+function badge(k,cls){return h('span',{class:'badge '+k.toLowerCase()+(cls?' '+cls:'')},k);}
+
+/* ---------- state ---------- */
+const app=document.getElementById('app');
+const nav=document.getElementById('nav');
+const banner=document.getElementById('banner');
+let db=null,user=null,uid=null,isAdmin=false;
+let view='test';
+let profile={name:'',email:'',division:'',position:''};
+let quiz=null; // {order:[...], answers:[], idx, start}
+let myRecord=null;
+let adminDocs=[],adminLoaded=false,adminErr=null,adminUnsub=null,adminTimer=null;
+let flt={q:'',type:'',div:''};
+
+function setBanner(msg,warn){
+  clear(banner);
+  if(msg)banner.append(h('div',{class:'notice'+(warn?' warn':'')},msg));
+}
+function renderNav(){
+  clear(nav);
+  nav.append(h('button',{'aria-current':String(view==='test'),onclick:()=>{view='test';renderNav();renderView();}},'Tes'));
+  if(isAdmin)nav.append(h('button',{'aria-current':String(view==='admin'),onclick:()=>{view='admin';renderNav();renderView();startAdmin();}},'Dashboard Admin'));
+}
+function renderView(){
+  if(view==='admin'&&isAdmin)renderAdmin();
+  else renderTest();
+}
+
+/* ---------- test flow ---------- */
+function renderTest(){
+  if(quiz)return renderQuiz();
+  if(myRecord&&!profile._retake)return renderMine();
+  renderIntro();
+}
+
+function renderIntro(err){
+  clear(app);
+  const f={};
+  const inp=(key,label,type,opt,ph)=>{
+    const i=h('input',{type:type||'text',value:profile[key]||'',placeholder:ph||'',maxlength:'120',autocomplete:'off'});
+    i.addEventListener('input',()=>{profile[key]=i.value;});
+    f[key]=i;
+    return h('label',{class:'f'},label,opt?h('span',{class:'opt'},' (opsional)'):null,i);
+  };
+  const consent=h('input',{type:'checkbox',id:'cons'});
+  const errBox=h('div',{class:'err',role:'alert'},err||'');
+  app.append(h('div',{class:'card'},
+    h('h2',{},'Kenali gaya kerja Anda'),
+    h('p',{class:'muted'},'Tes ini terdiri dari '+NQ+' soal dan memakan waktu sekitar 10 menit. Pada tiap soal ada 4 pernyataan: pilih satu yang PALING menggambarkan Anda dan satu yang PALING TIDAK menggambarkan Anda. Tidak ada jawaban benar atau salah, jawablah dengan spontan sesuai diri Anda di lingkungan kerja.'),
+    h('div',{class:'grid2'},
+      inp('name','Nama lengkap',null,false,'Nama Anda'),
+      inp('email','Email','email',true,'nama@perusahaan.com'),
+      inp('division','Divisi / Departemen',null,false,'mis. Keuangan'),
+      inp('position','Jabatan',null,true,'mis. Staf')
+    ),
+    h('div',{class:'chk'},consent,h('label',{for:'cons'},'Saya setuju data saya (identitas, jawaban, dan hasil tes) disimpan dan dapat dilihat oleh admin/pengelola tes ini.')),
+    errBox,
+    h('button',{class:'btn',onclick:()=>{
+      const n=profile.name.trim(),d=profile.division.trim();
+      if(!n||!d){errBox.textContent='Nama dan divisi wajib diisi.';return;}
+      if(profile.email&&!/^\S+@\S+\.\S+$/.test(profile.email.trim())){errBox.textContent='Format email tidak valid.';return;}
+      if(!consent.checked){errBox.textContent='Centang persetujuan untuk melanjutkan.';return;}
+      startQuiz();
+    }},'Mulai tes'),
+    h('p',{class:'muted sm',style:'margin-top:14px'},'Catatan: tes ini adalah alat bantu refleksi gaya kerja, bukan alat diagnosis psikologis dan bukan satu-satunya dasar keputusan terkait karier atau seleksi.')
+  ));
+}
+
+function startQuiz(){
+  quiz={
+    order:QUESTIONS.map(()=>shuffle(DIMS)),
+    answers:QUESTIONS.map(()=>({m:null,l:null})),
+    idx:0,start:Date.now()
+  };
+  renderQuiz();
+}
+
+function renderQuiz(){
+  clear(app);
+  const q=quiz.idx,a=quiz.answers[q];
+  const ready=a.m&&a.l;
+  const opts=quiz.order[q].map(k=>{
+    const cls='opt'+(a.m===k?' m':'')+(a.l===k?' l':'');
+    return h('div',{class:cls},
+      h('div',{class:'txt'},QUESTIONS[q][k]),
+      h('button',{class:'pick m'+(a.m===k?' on':''),'aria-pressed':String(a.m===k),onclick:()=>{
+        if(a.l===k)a.l=null;
+        a.m=(a.m===k)?null:k;renderQuiz();}},'Paling sesuai'),
+      h('button',{class:'pick l'+(a.l===k?' on':''),'aria-pressed':String(a.l===k),onclick:()=>{
+        if(a.m===k)a.m=null;
+        a.l=(a.l===k)?null:k;renderQuiz();}},'Paling tidak')
+    );
+  });
+  const last=q===NQ-1;
+  const answered=quiz.answers.filter(x=>x.m&&x.l).length;
+  app.append(h('div',{class:'card'},
+    h('div',{class:'row sp'},h('b',{},'Soal '+(q+1)+' dari '+NQ),h('span',{class:'muted sm'},answered+' terjawab')),
+    h('div',{class:'prog'},h('div',{style:'width:'+((q+(ready?1:0))/NQ*100)+'%'})),
+    h('div',{class:'legend'},h('span',{},'Pilih 1 pernyataan "Paling sesuai" dan 1 pernyataan "Paling tidak" (harus berbeda).')),
+    opts,
+    h('div',{class:'row sp',style:'margin-top:14px'},
+      h('button',{class:'btn ghost',disabled:q===0,onclick:()=>{quiz.idx--;renderQuiz();}},'Sebelumnya'),
+      h('button',{class:'btn',disabled:!ready,onclick:()=>{
+        if(last)finishQuiz();else{quiz.idx++;renderQuiz();window.scrollTo(0,0);}
+      }},last?'Selesai & lihat hasil':'Berikutnya')
+    )
+  ));
+}
+
+async function finishQuiz(){
+  const answers=quiz.answers.map(a=>({m:a.m,l:a.l}));
+  const r=compute(answers);
+  const rec={
+    v:1,
+    name:profile.name.trim(),email:(profile.email||'').trim(),
+    division:profile.division.trim(),position:(profile.position||'').trim(),
+    answers:encodeAnswers(answers),
+    most:r.M,least:r.L,diff:r.diff,primary:r.primary,secondary:r.secondary||'',
+    durationSec:Math.round((Date.now()-quiz.start)/1000),
+    createdAt:Date.now()
+  };
+  quiz=null;
+  profile._retake=false;
+  myRecord=rec;
+  clear(app);
+  app.append(h('div',{class:'card'},'Menyimpan hasil…'));
+  let saved=false,msg='';
+  if(db&&uid){
+    try{await db.doc('results/'+uid).set(rec);saved=true;}
+    catch(e){msg='Hasil tidak dapat disimpan ke server'+(e&&e.code==='invalid_argument'?' (akun Anda mungkin belum memiliki akses Contributor pada halaman ini)':'')+'. Hubungi admin tes.';}
+  }else{msg='Penyimpanan tidak tersedia pada tampilan ini, sehingga hasil hanya tampil di layar. Pastikan Anda masuk (sign in) lalu buka ulang halaman ini.';}
+  setBanner(saved?'Hasil Anda sudah tersimpan.':msg,!saved);
+  renderMine();
+}
+
+function renderMine(){
+  clear(app);
+  const rec=myRecord;
+  app.append(renderResultCard(rec,{title:'Hasil Tes DISC Anda'}));
+  app.append(h('div',{class:'row'},
+    h('button',{class:'btn ghost',onclick:()=>{
+      profile={name:rec.name,email:rec.email,division:rec.division,position:rec.position,_retake:true};
+      setBanner('');renderIntro();
+    }},'Ulangi tes'),
+    h('span',{class:'muted sm'},'Mengulang akan menggantikan hasil sebelumnya.')
+  ));
+}
+
+/* ---------- result rendering ---------- */
+function bars(title,sub,vals,kind){
+  const box=h('div',{},h('h4',{},title),sub?h('p',{class:'muted sm'},sub):null);
+  DIMS.forEach(k=>{
+    const v=vals[k];
+    const fill=h('div',{class:'fill'});
+    fill.style.background='var(--'+k.toLowerCase()+')';
+    if(kind==='pct'){fill.style.width=(v/NQ*100)+'%';}
+    else{const half=Math.abs(v)/NQ*50;fill.style.width=half+'%';fill.style.left=(v>=0?50:50-half)+'%';}
+    box.append(h('div',{class:'brow'},
+      h('span',{class:'blabel'},k+' · '+DIM[k].id),
+      h('div',{class:'track '+kind},fill),
+      h('span',{class:'bval'},(kind==='diff'&&v>0?'+':'')+v)
+    ));
+  });
+  return box;
+}
+
+function renderResultCard(rec,opts){
+  const P=PROFILES[rec.primary],S=rec.secondary?PROFILES[rec.secondary]:null;
+  const card=h('div',{class:'card'});
+  card.append(h('div',{class:'muted sm'},opts.title||''),
+    h('div',{class:'hero'},
+      h('span',{class:'badge big '+rec.primary.toLowerCase()},rec.primary+(rec.secondary||'')),
+      h('div',{},h('h2',{style:'margin:0'},rec.name||'Peserta'),
+        h('div',{class:'muted'},'Gaya utama: '+P.title+(S?' · didukung gaya '+S.title:'')))
+    ),
+    (rec.division||rec.position)?h('p',{class:'muted sm'},[rec.division,rec.position].filter(Boolean).join(' · ')+(rec.createdAt?' · '+fmtDate(rec.createdAt):'')):null,
+    h('div',{class:'charts'},
+      bars('Most','Paling menggambarkan Anda (0–'+NQ+')',rec.most,'pct'),
+      bars('Least','Paling tidak menggambarkan Anda (0–'+NQ+')',rec.least,'pct'),
+      bars('Profil akhir','Most − Least (−'+NQ+' s.d. +'+NQ+')',rec.diff,'diff')
+    )
+  );
+  const section=(k,label)=>{
+    const p=PROFILES[k];
+    return h('div',{class:'prof '+k.toLowerCase()},
+      h('h3',{},label+': '+p.title),
+      h('p',{},p.ringkas),
+      h('h4',{},'Kekuatan'),h('ul',{class:'tight'},p.kuat.map(x=>h('li',{},x))),
+      h('h4',{},'Area pengembangan'),h('ul',{class:'tight'},p.kembang.map(x=>h('li',{},x))),
+      h('p',{},h('b',{},'Cara berkomunikasi: '),p.komunikasi),
+      h('p',{},h('b',{},'Lingkungan kerja yang cocok: '),p.lingkungan)
+    );
+  };
+  card.append(section(rec.primary,'Gaya utama'));
+  if(rec.secondary)card.append(section(rec.secondary,'Gaya pendukung'));
+  card.append(h('p',{class:'muted sm'},'Hasil ini menggambarkan kecenderungan perilaku berdasarkan jawaban Anda pada saat tes, bukan penilaian kemampuan atau kepribadian secara utuh. Setiap orang memiliki campuran keempat gaya.'));
+  return card;
+}
+
+/* ---------- admin ---------- */
+function normalize(id,d){
+  const ans=decodeAnswers(d.answers);
+  if(!ans)return null;
+  const r=compute(ans);
+  return {id,name:String(d.name||'').slice(0,120),email:String(d.email||'').slice(0,120),
+    division:String(d.division||'').slice(0,120),position:String(d.position||'').slice(0,120),
+    answers:d.answers,most:r.M,least:r.L,diff:r.diff,primary:r.primary,secondary:r.secondary||'',
+    durationSec:Number.isFinite(d.durationSec)?d.durationSec:0,
+    createdAt:Number.isFinite(d.createdAt)?d.createdAt:0};
+}
+
+function startAdmin(){
+  if(adminUnsub||!db)return;
+  adminTimer=setTimeout(()=>{if(!adminLoaded){adminErr='Data belum dapat dijangkau. Periksa koneksi Anda.';refreshAdmin();}},10000);
+  try{
+    adminUnsub=db.collection('results').onSnapshot(snap=>{
+      adminLoaded=true;adminErr=null;clearTimeout(adminTimer);
+      const out=[];let bad=0;
+      snap.docs.forEach(doc=>{const n=normalize(doc.id,doc.data()||{});if(n)out.push(n);else bad++;});
+      out.sort((a,b)=>b.createdAt-a.createdAt);
+      adminDocs=out;adminBad=bad;
+      refreshAdmin();
+    },e=>{adminErr='Gagal memuat data ('+(e&&e.code||'error')+').';clearTimeout(adminTimer);adminUnsub=null;refreshAdmin();});
+  }catch(e){adminErr='Gagal memuat data.';refreshAdmin();}
+}
+let adminBad=0;
+let statsBox=null,tableBox=null,detailBox=null,divSel=null;
+
+function renderAdmin(){
+  clear(app);
+  statsBox=h('div',{});tableBox=h('div',{class:'tbl'});detailBox=h('div',{});
+  const q=h('input',{type:'text',placeholder:'Cari nama, email, atau jabatan…',value:flt.q});
+  q.addEventListener('input',()=>{flt.q=q.value;refreshTable();});
+  const ts=h('select',{},h('option',{value:''},'Semua tipe'),DIMS.map(k=>h('option',{value:k},'Tipe utama '+k+' · '+DIM[k].id)));
+  ts.value=flt.type;ts.addEventListener('change',()=>{flt.type=ts.value;refreshTable();});
+  divSel=h('select',{});divSel.addEventListener('change',()=>{flt.div=divSel.value;refreshTable();});
+  app.append(
+    h('div',{class:'card'},h('div',{class:'row sp'},h('h2',{style:'margin:0'},'Dashboard Admin'),
+      h('div',{class:'row'},
+        h('button',{class:'btn sm',onclick:exportCsv},'Unduh CSV'),
+        h('button',{class:'btn sm ghost',onclick:copyCsv},'Salin CSV'))),
+      h('div',{id:'adminmsg',class:'muted sm',style:'margin-top:8px'}),
+      statsBox),
+    detailBox,
+    h('div',{class:'card'},h('div',{class:'filters'},q,ts,divSel),tableBox)
+  );
+  refreshAdmin();
+}
+
+function setAdminMsg(t){const e=document.getElementById('adminmsg');if(e)e.textContent=t||'';}
+
+function refreshAdmin(){
+  if(view!=='admin'||!statsBox)return;
+  // isi pilihan divisi
+  const cur=flt.div;
+  const divs=[...new Set(adminDocs.map(d=>d.division).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  clear(divSel);divSel.append(h('option',{value:''},'Semua divisi'),divs.map(d=>h('option',{value:d},d)));
+  divSel.value=divs.includes(cur)?cur:'';flt.div=divSel.value;
+  // statistik
+  clear(statsBox);
+  if(adminErr){statsBox.append(h('div',{class:'notice warn'},adminErr));}
+  else if(!adminLoaded){statsBox.append(h('p',{class:'muted'},'Memuat data…'));}
+  else{
+    const n=adminDocs.length;
+    const cnt={D:0,I:0,S:0,C:0},avg={D:0,I:0,S:0,C:0};
+    adminDocs.forEach(d=>{cnt[d.primary]++;DIMS.forEach(k=>avg[k]+=d.diff[k]);});
+    const avgDur=n?Math.round(adminDocs.reduce((s,d)=>s+d.durationSec,0)/n/60*10)/10:0;
+    statsBox.append(h('div',{class:'stats'},
+      h('div',{class:'stat'},h('b',{},n),'peserta'),
+      h('div',{class:'stat'},h('b',{},avgDur+' mnt'),'rata-rata durasi'),
+      DIMS.map(k=>h('div',{class:'stat'},h('b',{},cnt[k]),'tipe utama '+k))
+    ));
+    if(n){
+      const st=h('div',{class:'stack','aria-label':'Distribusi tipe utama'});
+      DIMS.forEach(k=>{if(cnt[k]){const s=h('div',{title:k+': '+cnt[k]});s.style.width=(cnt[k]/n*100)+'%';s.style.background='var(--'+k.toLowerCase()+')';st.append(s);}});
+      statsBox.append(h('h4',{},'Distribusi tipe utama'),st,
+        h('div',{class:'legend'},DIMS.map(k=>h('span',{},badge(k,'sm'),' '+DIM[k].id+' '+Math.round(cnt[k]/n*100)+'%'))),
+        bars('Rata-rata profil akhir (Most − Least)',null,Object.fromEntries(DIMS.map(k=>[k,Math.round(avg[k]/n*10)/10])),'diff'));
+    }
+    if(adminBad)statsBox.append(h('p',{class:'muted sm'},adminBad+' data dilewati karena format jawaban tidak valid.'));
+  }
+  refreshTable();
+}
+
+function filtered(){
+  const q=flt.q.trim().toLowerCase();
+  return adminDocs.filter(d=>
+    (!flt.type||d.primary===flt.type)&&(!flt.div||d.division===flt.div)&&
+    (!q||[d.name,d.email,d.position,d.division].join(' ').toLowerCase().includes(q)));
+}
+
+function refreshTable(){
+  if(!tableBox)return;
+  clear(tableBox);
+  const rows=filtered();
+  if(!rows.length){tableBox.append(h('p',{class:'muted'},adminLoaded?'Belum ada data yang cocok.':''));return;}
+  const t=h('table',{});
+  t.append(h('thead',{},h('tr',{},['Waktu','Nama','Divisi','Jabatan','Tipe','D','I','S','C',''].map((x,i)=>h('th',{class:i>=5&&i<=8?'num':''},x)))));
+  const tb=h('tbody',{});
+  rows.forEach(d=>{
+    const del=h('button',{class:'btn sm ghost'},'Hapus');
+    del.addEventListener('click',()=>{
+      if(del.dataset.arm!=='1'){del.dataset.arm='1';del.textContent='Yakin hapus?';del.className='btn sm danger';return;}
+      del.disabled=true;
+      db.doc('results/'+d.id).delete().then(()=>{if(detailBox)clear(detailBox);setAdminMsg('Data '+d.name+' dihapus.');},()=>{del.disabled=false;setAdminMsg('Gagal menghapus data.');});
+    });
+    tb.append(h('tr',{},
+      h('td',{},fmtDate(d.createdAt)),h('td',{},d.name),h('td',{},d.division),h('td',{},d.position),
+      h('td',{},badge(d.primary,'sm'),d.secondary?' ':null,d.secondary?badge(d.secondary,'sm'):null),
+      DIMS.map(k=>h('td',{class:'num'},(d.diff[k]>0?'+':'')+d.diff[k])),
+      h('td',{},h('div',{class:'row',style:'flex-wrap:nowrap'},
+        h('button',{class:'btn sm ghost',onclick:()=>{clear(detailBox);detailBox.append(renderResultCard(d,{title:'Detail peserta'}),h('div',{style:'margin-bottom:16px'},h('button',{class:'btn sm ghost',onclick:()=>clear(detailBox)},'Tutup detail')));detailBox.scrollIntoView({behavior:'smooth',block:'start'});}},'Detail'),
+        del))
+    ));
+  });
+  t.append(tb);tableBox.append(t,h('p',{class:'muted sm',style:'margin-top:10px'},'Menampilkan '+rows.length+' dari '+adminDocs.length+' peserta.'));
+}
+
+function buildCsv(rows){
+  const head=['Waktu','Nama','Email','Divisi','Jabatan','Tipe Utama','Tipe Pendukung',
+    'Most D','Most I','Most S','Most C','Least D','Least I','Least S','Least C',
+    'Selisih D','Selisih I','Selisih S','Selisih C','Durasi (menit)'];
+  const lines=[head.map(csvText).join(',')];
+  rows.forEach(d=>{
+    lines.push([
+      csvText(d.createdAt?new Date(d.createdAt).toISOString():''),
+      csvText(d.name),csvText(d.email),csvText(d.division),csvText(d.position),
+      csvText(d.primary),csvText(d.secondary),
+      ...DIMS.map(k=>d.most[k]),...DIMS.map(k=>d.least[k]),...DIMS.map(k=>d.diff[k]),
+      Math.round(d.durationSec/60*10)/10
+    ].join(','));
+  });
+  return '﻿'+lines.join('\r\n');
+}
+async function exportCsv(){
+  const rows=filtered();
+  if(!rows.length){setAdminMsg('Tidak ada data untuk diunduh.');return;}
+  try{
+    const dl=await claude.use('downloads');
+    if(!dl){setAdminMsg('Unduhan tidak tersedia di tampilan ini. Gunakan tombol Salin CSV.');return;}
+    await dl.save({filename:'hasil-tes-disc.csv',data:buildCsv(rows)});
+    setAdminMsg('File CSV ('+rows.length+' baris) siap disimpan.');
+  }catch(e){setAdminMsg(e&&e.code==='declined'?'Unduhan dibatalkan.':'Unduhan gagal ('+(e&&e.code||'error')+'). Coba tombol Salin CSV.');}
+}
+async function copyCsv(){
+  const rows=filtered();
+  if(!rows.length){setAdminMsg('Tidak ada data untuk disalin.');return;}
+  try{await navigator.clipboard.writeText(buildCsv(rows).replace(/^﻿/,''));setAdminMsg('CSV ('+rows.length+' baris) disalin. Tempel ke Excel atau Google Sheets.');}
+  catch(e){setAdminMsg('Gagal menyalin otomatis. Gunakan Unduh CSV.');}
+}
+
+/* ---------- boot ---------- */
+async function boot(){
+  renderTest();
+  try{user=await claude.use('user');}catch(e){}
+  try{db=await claude.use('db');}catch(e){}
+  if(user){
+    try{uid=await user.id();}catch(e){}
+    try{isAdmin=!!(await user.canEdit());}catch(e){}
+  }
+  renderNav();
+  if(!db||!uid){
+    setBanner('Penyimpanan hasil belum aktif untuk akun ini. Anda tetap bisa mengerjakan tes, tetapi hasil tidak tersimpan. Masuk (sign in) dan buka ulang halaman ini bila diperlukan.',true);
+    return;
+  }
+  // cek apakah peserta sudah pernah mengerjakan
+  let timer=setTimeout(()=>{},10000);
+  try{
+    const snap=await db.doc('results/'+uid).get();
+    clearTimeout(timer);
+    if(snap.exists){
+      const n=normalize(uid,snap.data()||{});
+      if(n&&!quiz&&view==='test'){myRecord=n;renderTest();}
+    }
+  }catch(e){clearTimeout(timer);}
+}
+renderNav();
+boot();
+</script>
+</body>
+</html>
